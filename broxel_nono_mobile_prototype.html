@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Broxel Pay & Nono Mobile - Prototipo Interactivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        broxel: {
+                            bg: '#F4F6F9',
+                            blue: '#007AFF',
+                            lightBlue: '#E6F2FF',
+                            navy: '#0A192F',
+                            cyan: '#00B4D8',
+                            slate: '#112240',
+                        },
+                        nono: {
+                            dark: '#0B1218',
+                            surface: '#141E26',
+                            neon: '#00FF38',
+                            neonDim: 'rgba(0, 255, 56, 0.12)',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+                        'card': '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
+                        'nav': '0 -4px 20px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar hiding for sleek mobile feel */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth transitions */
+        .screen-transition {
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+
+        /* Neon glow for Nono Mobile */
+        .neon-glow {
+            box-shadow: 0 0 18px rgba(0, 255, 56, 0.25);
+        }
+        .cyan-glow {
+            box-shadow: 0 0 18px rgba(0, 180, 216, 0.3);
+        }
+
+        /* Tap feedback */
+        .tap-active:active {
+            transform: scale(0.96);
+        }
+
+        /* Pulse animation for active badge */
+        @keyframes softPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-900/95 font-sans antialiased text-slate-900 flex items-center justify-center min-h-screen p-0 sm:p-4">
+
+    <!-- Mobile Device Frame (Full screen on mobile, phone frame on desktop) -->
+    <div id="app-shell" class="relative w-full h-screen sm:h-[844px] sm:w-[390px] bg-[#F4F6F9] sm:rounded-[44px] sm:shadow-2xl sm:border-[8px] sm:border-slate-800 overflow-hidden flex flex-col">
+
+        <!-- iOS Status Bar -->
+        <div id="status-bar" class="flex items-center justify-between px-6 pt-3 pb-2 text-xs font-semibold text-slate-900 z-30 shrink-0 transition-colors duration-300">
+            <span>11:08</span>
+            <!-- Dynamic Island -->
+            <div class="hidden sm:flex items-center justify-center w-24 h-6 bg-black rounded-full">
+                <div class="w-2.5 h-2.5 rounded-full bg-slate-800 ml-auto mr-2"></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <!-- Signal -->
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="2" y="16" width="3" height="6" rx="1"/>
+                    <rect x="7" y="12" width="3" height="10" rx="1"/>
+                    <rect x="12" y="8" width="3" height="14" rx="1"/>
+                    <rect x="17" y="4" width="3" height="18" rx="1" opacity="0.35"/>
+                </svg>
+                <span class="text-[11px] font-bold">LTE</span>
+                <!-- Battery -->
+                <div class="flex items-center">
+                    <div class="w-6 h-3 border border-current rounded-[4px] p-[1px] flex items-center">
+                        <div class="h-full w-[82%] bg-current rounded-[2px]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- MAIN VIEW: BROXEL / NONO DASHBOARD                      -->
+        <!-- ======================================================= -->
+        <div id="dashboard-view" class="flex-1 overflow-y-auto no-scrollbar pb-24 screen-transition">
+            
+            <!-- Top Header -->
+            <header class="px-5 pt-2 pb-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <!-- Broxel Infinity Logo Mark -->
+                    <svg class="w-8 h-5 text-[#00B4D8]" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 19C7.58172 19 4 15.866 4 12C4 8.13401 7.58172 5 12 5C18.5 5 29.5 19 36 19C40.4183 19 44 15.866 44 12C44 8.13401 40.4183 5 36 5C29.5 5 18.5 19 12 19Z"/>
+                    </svg>
+                    <span class="text-sm font-extrabold tracking-wide text-slate-900">BROXEL</span>
+                </div>
+                <button onclick="switchAccount(activeAccount === 'broxel' ? 'nono' : 'broxel')" class="text-xs font-semibold text-[#007AFF] bg-white px-3 py-1.5 rounded-full shadow-sm tap-active">
+                    Cambiar cuenta
+                </button>
+            </header>
+
+            <!-- Account Card Carousel / Switcher -->
+            <section class="px-5 mt-1">
+                <!-- Account Card Viewport (Swipeable Carousel) -->
+                <div id="account-carousel-viewport" class="overflow-hidden rounded-3xl shadow-soft border border-slate-100/80 select-none cursor-grab active:cursor-grabbing touch-pan-y">
+                    <div id="account-carousel-track" class="flex transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style="transform: translateX(0%);">
+                        
+                        <!-- Slide 1: Broxel Pay Card -->
+                        <div class="w-full shrink-0 bg-white p-4">
+                            <div class="flex items-start gap-3.5">
+                                <!-- Mini Card Graphic (Broxel) -->
+                                <div class="w-20 h-13 rounded-xl bg-gradient-to-br from-slate-800 via-slate-900 to-black p-2 flex flex-col justify-between shrink-0 shadow-md">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[10px] font-bold text-white/90">∞</span>
+                                        <svg class="w-3 h-3 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-3">
+                                        <span class="text-[6px] uppercase tracking-wider text-white/60">PAY</span>
+                                        <div class="flex -space-x-1">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-red-500/90"></div>
+                                            <div class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Balance & Details -->
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <h1 id="broxel-balance" class="text-2xl font-bold text-slate-900 tracking-tight">$0.00 <span class="text-sm font-semibold text-slate-500">MXN</span></h1>
+                                        <button onclick="refreshBalance()" class="p-1.5 text-[#007AFF] hover:bg-blue-50 rounded-full tap-active" title="Actualizar saldo">
+                                            <svg class="refresh-icon w-4 h-4 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                                <path d="M3 3v5h5"/>
+                                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                                <path d="M16 16h5v5"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <p id="broxel-subtitle" class="text-xs text-slate-500 font-medium truncate mt-0.5">Tarjeta / ****8829</p>
+                                </div>
+                            </div>
+
+                            <!-- Card Footer Actions -->
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <button onclick="openModal('verDatos')" class="flex items-center gap-1.5 text-xs font-semibold text-[#007AFF] tap-active">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    Ver datos
+                                </button>
+                                <div class="flex items-center gap-3">
+                                    <button onclick="toggleFavoriteAccount('broxel')" id="broxel-star-btn" class="p-1 text-slate-300 hover:text-amber-400 transition-colors tap-active" title="Marcar como favorita">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                        </svg>
+                                    </button>
+                                    <button onclick="openModal('administrar')" class="flex items-center gap-1.5 text-xs font-semibold text-[#007AFF] tap-active">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="3"/>
+                                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                        </svg>
+                                        Administrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 2: Nono Card -->
+                        <div class="w-full shrink-0 bg-white p-4">
+                            <div class="flex items-start gap-3.5">
+                                <!-- Mini Card Graphic (Nono) -->
+                                <div class="w-20 h-13 rounded-xl bg-gradient-to-br from-[#0F2417] via-[#0B1218] to-black border border-[#00FF38]/40 p-2 flex flex-col justify-between shrink-0 shadow-md">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[8px] font-extrabold text-[#00FF38]">nono</span>
+                                        <svg class="w-3 h-3 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-3">
+                                        <span class="text-[6px] uppercase tracking-wider text-white/60">VISA</span>
+                                        <div class="flex -space-x-1">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400/90"></div>
+                                            <div class="w-2.5 h-2.5 rounded-full bg-lime-300/90"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Balance & Details -->
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <h1 id="nono-balance" class="text-2xl font-bold text-slate-900 tracking-tight">$5,000.00 <span class="text-sm font-semibold text-slate-500">MXN</span></h1>
+                                        <button onclick="refreshBalance()" class="p-1.5 text-[#007AFF] hover:bg-blue-50 rounded-full tap-active" title="Actualizar saldo">
+                                            <svg class="refresh-icon w-4 h-4 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                                <path d="M3 3v5h5"/>
+                                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                                <path d="M16 16h5v5"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <p id="nono-subtitle" class="text-xs text-slate-500 font-medium truncate mt-0.5">Nono Diego Autrey / ****3527</p>
+                                </div>
+                            </div>
+
+                            <!-- Card Footer Actions -->
+                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <button onclick="openModal('verDatos')" class="flex items-center gap-1.5 text-xs font-semibold text-[#007AFF] tap-active">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    Ver datos
+                                </button>
+                                <div class="flex items-center gap-3">
+                                    <button onclick="toggleFavoriteAccount('nono')" id="nono-star-btn" class="p-1 text-amber-400 transition-colors tap-active" title="Marcar como favorita">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                        </svg>
+                                    </button>
+                                    <button onclick="openModal('administrar')" class="flex items-center gap-1.5 text-xs font-semibold text-[#007AFF] tap-active">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="3"/>
+                                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                        </svg>
+                                        Administrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Pagination Dots / Switcher -->
+                <div class="flex items-center justify-center gap-2 mt-3">
+                    <button onclick="switchAccount('broxel')" id="dot-broxel" class="h-2 rounded-full bg-slate-800 w-5 transition-all duration-300" aria-label="Cuenta Broxel Pay"></button>
+                    <button onclick="switchAccount('nono')" id="dot-nono" class="h-2 rounded-full bg-slate-300 w-2 transition-all duration-300" aria-label="Cuenta Nono Card"></button>
+                </div>
+            </section>
+
+            <!-- Quick Primary Actions (3 Cards) -->
+            <section class="px-5 mt-4 grid grid-cols-3 gap-2.5">
+                <button onclick="openModal('mandarDinero')" class="bg-white rounded-2xl py-3 px-2 shadow-soft flex flex-col items-center justify-center gap-1.5 tap-active border border-slate-100/60">
+                    <svg class="w-5 h-5 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>
+                    </svg>
+                    <span class="text-[11px] font-medium text-slate-700 leading-tight text-center">Mandar dinero</span>
+                </button>
+                <button id="middle-quick-btn" onclick="openModal('ingresarDinero')" class="bg-white rounded-2xl py-3 px-2 shadow-soft flex flex-col items-center justify-center gap-1.5 tap-active border border-slate-100/60">
+                    <svg id="middle-quick-icon" class="w-5 h-5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+                    </svg>
+                    <span id="middle-quick-label" class="text-[11px] font-medium text-slate-700 leading-tight text-center">Ingresar dinero</span>
+                </button>
+                <button onclick="openModal('movimientos')" class="bg-white rounded-2xl py-3 px-2 shadow-soft flex flex-col items-center justify-center gap-1.5 tap-active border border-slate-100/60">
+                    <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                    </svg>
+                    <span class="text-[11px] font-medium text-slate-700 leading-tight text-center">Movimientos</span>
+                </button>
+            </section>
+
+            <!-- Section: Acciones / Otros servicios -->
+            <section class="px-5 mt-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-slate-900">Otros servicios</h2>
+                    <span id="active-account-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-100 text-[#007AFF]">Broxel Pay</span>
+                </div>
+
+                <!-- Dynamic Actions Grid -->
+                <div id="actions-grid" class="grid grid-cols-4 gap-x-2 gap-y-5">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+            <!-- Promo Banner -->
+            <section class="px-5 mt-7">
+                <div onclick="openMobilePortal(activeAccount)" class="rounded-2xl p-4 flex items-center justify-between cursor-pointer tap-active shadow-soft transition-colors duration-300" id="promo-banner" style="background: linear-gradient(135deg, #0A192F 0%, #112240 100%);">
+                    <div class="text-white pr-3">
+                        <span id="promo-tag" class="text-[10px] font-bold uppercase tracking-wider text-[#00B4D8]">Nuevo</span>
+                        <h3 id="promo-title" class="text-sm font-bold mt-0.5 leading-snug">Activa tu línea Broxel Mobile</h3>
+                        <p class="text-[11px] text-white/70 mt-0.5">eSIM instantánea • Red 4.5G LTE</p>
+                    </div>
+                    <div id="promo-cta" class="w-10 h-10 rounded-full bg-[#00B4D8]/20 flex items-center justify-center shrink-0 text-[#00B4D8]">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- SECONDARY TAB VIEWS (Cuentas, Acciones, Favoritos, Perfil) -->
+        <!-- ======================================================= -->
+        <div id="tab-view" class="hidden flex-1 overflow-y-auto no-scrollbar pb-24 px-5 pt-3 screen-transition">
+            <div class="flex items-center justify-between mb-4">
+                <h1 id="tab-view-title" class="text-xl font-extrabold text-slate-900">Cuentas</h1>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-600">Broxel App</span>
+            </div>
+            <div id="tab-view-content" class="space-y-3"></div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- FIXED BOTTOM NAVIGATION BAR                             -->
+        <!-- ======================================================= -->
+        <nav id="bottom-nav" class="absolute bottom-3 left-4 right-4 bg-white/95 backdrop-blur-md rounded-full shadow-nav border border-slate-100 px-2 py-1.5 flex items-center justify-between z-20">
+            <button data-tab="inicio" onclick="switchTab('inicio')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-full bg-slate-100/90 text-[#007AFF] tap-active transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span class="text-[10px] font-semibold">Inicio</span>
+            </button>
+            <button data-tab="cuentas" onclick="switchTab('cuentas')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-500 hover:text-slate-900 tap-active transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+                </svg>
+                <span class="text-[10px] font-medium">Cuentas</span>
+            </button>
+            <button data-tab="acciones" onclick="switchTab('acciones')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-500 hover:text-slate-900 tap-active transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>
+                </svg>
+                <span class="text-[10px] font-medium">Acciones</span>
+            </button>
+            <button data-tab="favoritos" onclick="switchTab('favoritos')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-500 hover:text-slate-900 tap-active transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+                <span class="text-[10px] font-medium">Favoritos</span>
+            </button>
+            <button data-tab="perfil" onclick="switchTab('perfil')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-full text-slate-500 hover:text-slate-900 tap-active transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
+                </svg>
+                <span class="text-[10px] font-medium">Perfil</span>
+            </button>
+        </nav>
+
+        <!-- ======================================================= -->
+        <!-- REUSABLE SLIDE-UP MODAL / DRAWER                        -->
+        <!-- ======================================================= -->
+        <div id="generic-modal-backdrop" onclick="closeModal()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-40 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+        <div id="generic-modal-sheet" class="absolute bottom-0 left-0 right-0 max-h-[88%] bg-white rounded-t-[32px] shadow-2xl z-50 translate-y-full transition-transform duration-300 flex flex-col">
+            <div class="flex justify-center pt-3 pb-1 shrink-0">
+                <div class="w-10 h-1.5 rounded-full bg-slate-200"></div>
+            </div>
+            <div class="px-5 py-2 flex items-center justify-between border-b border-slate-100 shrink-0">
+                <h3 id="modal-title" class="text-base font-extrabold text-slate-900">Título</h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 tap-active">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modal-body" class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-4">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- FULL-SCREEN PORTAL: BROXEL MOBILE / NONO MOBILE         -->
+        <!-- ======================================================= -->
+        <div id="portal-view" class="absolute inset-0 z-40 flex flex-col translate-x-full opacity-0 pointer-events-none transition-all duration-300 text-white" style="background: linear-gradient(180deg, #0A192F 0%, #06101F 100%);">
+            <!-- Portal Top Bar -->
+            <div class="px-5 pt-12 pb-3 flex items-center justify-between shrink-0">
+                <button onclick="closeMobilePortal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center tap-active">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span id="portal-badge" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#00B4D8]/20 text-[#00B4D8]">Red 4.5G LTE</span>
+                <div class="w-9"></div>
+            </div>
+
+            <!-- Scrollable Portal Content -->
+            <div id="portal-content" class="flex-1 overflow-y-auto no-scrollbar px-5 pb-6">
+                <!-- Step 1: Plan & SIM Selection -->
+                <div id="portal-step-select">
+                    <div id="portal-logo-container" class="flex justify-center mt-2 mb-5"></div>
+
+                    <h2 class="text-lg font-extrabold text-center leading-snug">Elige tu plan ideal</h2>
+                    <p class="text-xs text-white/60 text-center mt-1 mb-5">Sin plazos forzosos • Activa en menos de 2 minutos</p>
+
+                    <!-- SIM Type Toggle -->
+                    <div class="bg-white/5 p-1 rounded-2xl grid grid-cols-2 gap-1 mb-5 border border-white/10">
+                        <button id="btn-sim-esim" onclick="selectSimType('esim')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex flex-col items-center gap-0.5 tap-active bg-[#00B4D8] text-[#0A192F]">
+                            <span>eSIM Digital</span>
+                            <span class="text-[9px] opacity-80 font-medium">Activación inmediata</span>
+                        </button>
+                        <button id="btn-sim-fisica" onclick="selectSimType('fisica')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex flex-col items-center gap-0.5 tap-active text-white/70 hover:text-white">
+                            <span>SIM Física</span>
+                            <span class="text-[9px] opacity-70 font-medium">Envío gratis</span>
+                        </button>
+                    </div>
+
+                    <!-- Plans List -->
+                    <div id="plans-list" class="space-y-3 mb-5"></div>
+
+                    <!-- Order Summary -->
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5 space-y-2">
+                        <div class="flex items-center justify-between text-xs text-white/70">
+                            <span>Plan seleccionado</span>
+                            <span id="summary-plan-name" class="font-semibold text-white">Plus (10 GB)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-white/70">
+                            <span>Tipo de SIM</span>
+                            <span id="summary-sim-type" class="font-semibold text-white">eSIM Digital (Instantánea)</span>
+                        </div>
+                        <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs font-bold text-white/80">Total mensual</span>
+                            <span id="summary-total" class="text-lg font-extrabold text-[#00B4D8]">$149 MXN</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-confirm-plan" onclick="confirmActivation()" class="w-full py-4 rounded-2xl font-extrabold text-sm tracking-wide transition-all duration-200 tap-active bg-[#00B4D8] text-[#0A192F] cyan-glow mb-6">
+                        Activar mi línea ahora
+                    </button>
+                </div>
+
+                <!-- Step 2: Success Confirmation -->
+                <div id="portal-step-success" class="hidden flex-col items-center text-center pt-6 pb-8">
+                    <div id="success-icon-ring" class="w-20 h-20 rounded-full flex items-center justify-center mb-5 bg-[#00B4D8]/20 text-[#00B4D8] border-2 border-[#00B4D8]">
+                        <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white">¡Línea activada!</h2>
+                    <p id="success-subtitle" class="text-xs text-white/70 mt-2 max-w-[260px] leading-relaxed">
+                        Tu código eSIM ya está disponible para instalar al instante en tu equipo.
+                    </p>
+
+                    <div class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 mt-6 space-y-3 text-left">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-white/60">Folio de activación</span>
+                            <span id="success-code" class="text-xs font-mono font-bold text-white bg-white/10 px-2.5 py-1 rounded-lg">BX-4821-ESIM</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-white/60">Plan</span>
+                            <span id="success-plan" class="text-xs font-bold text-white">Plus (10 GB)</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-white/60">Entrega</span>
+                            <span id="success-sim" class="text-xs font-bold text-white">eSIM Digital</span>
+                        </div>
+                        <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs text-white/60">Cargo mensual</span>
+                            <span id="success-price" class="font-extrabold text-base text-[#00B4D8]">$149 MXN/mes</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-done" onclick="closeMobilePortal()" class="w-full py-4 rounded-2xl font-extrabold text-sm tracking-wide tap-active bg-[#00B4D8] text-[#0A192F] cyan-glow mt-6">
+                        Volver al inicio
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Message Box (No alert() allowed) -->
+        <div id="toast" class="absolute top-14 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap">
+            Acción simulada
+        </div>
+
+    </div>
+
+    <script>
+        // --- State ---
+        let activeAccount = 'broxel'; // 'broxel' | 'nono'
+        let activeTab = 'inicio';
+        let currentPortalBrand = 'broxel';
+        let selectedSimType = 'esim'; // 'esim' | 'fisica'
+        let selectedPlanId = 'plus';  // 'basico' | 'plus' | 'ilimitado'
+
+        const plans = [
+            {
+                id: 'basico',
+                name: 'Básico',
+                data: '5 GB',
+                price: 99,
+                desc: 'Llamadas y SMS ilimitados • Redes sociales incluidas'
+            },
+            {
+                id: 'plus',
+                name: 'Plus',
+                data: '10 GB',
+                price: 149,
+                badge: 'Popular',
+                desc: 'Comparte internet • WhatsApp, Instagram y Maps ilimitados'
+            },
+            {
+                id: 'ilimitado',
+                name: 'Ilimitado',
+                data: '40 GB',
+                price: 299,
+                desc: 'Máxima velocidad 4.5G LTE • Roaming USA/Canadá incluido'
+            }
+        ];
+
+        const accountData = {
+            broxel: {
+                name: 'Broxel Pay',
+                balance: 0.00,
+                subtitle: 'Tarjeta / ****8829',
+                cardNumber: '5204 8812 9402 8829',
+                exp: '09/29',
+                cvv: '482',
+                clabe: '646180110400882914',
+                frozen: false,
+                onlineEnabled: true,
+                limit: 15000,
+                favorite: false,
+                transactions: [
+                    { title: 'Recarga Broxel Mobile', date: 'Hoy, 10:15 AM', amount: -149.00, icon: '📱' },
+                    { title: 'Transferencia recibida', date: 'Ayer, 6:42 PM', amount: 1200.00, icon: '💸' },
+                    { title: 'Starbucks Reforma', date: '16 Dic, 9:08 AM', amount: -98.00, icon: '☕' },
+                    { title: 'Uber Viaje CDMX', date: '14 Dic, 8:21 PM', amount: -165.50, icon: '🚗' },
+                    { title: 'OXXO Insurgentes', date: '12 Dic, 2:10 PM', amount: -74.00, icon: '🏪' }
+                ]
+            },
+            nono: {
+                name: 'Nono Card',
+                balance: 5000.00,
+                subtitle: 'Nono Diego Autrey / ****3527',
+                cardNumber: '4532 1094 7721 3527',
+                exp: '11/28',
+                cvv: '719',
+                clabe: '646180110400352782',
+                frozen: false,
+                onlineEnabled: true,
+                limit: 12000,
+                favorite: true,
+                transactions: [
+                    { title: 'Abono a línea Nono', date: 'Hoy, 9:30 AM', amount: 1500.00, icon: '💚' },
+                    { title: 'Amazon México', date: '16 Dic, 4:12 PM', amount: -899.00, icon: '📦' },
+                    { title: 'Spotify Duo', date: '15 Dic, 12:00 PM', amount: -169.00, icon: '🎵' },
+                    { title: 'Cinépolis VIP', date: '13 Dic, 7:45 PM', amount: -420.00, icon: '🎬' }
+                ]
+            }
+        };
+
+        const chatMessages = [
+            { from: 'bot', text: '¡Hola Diego! Soy el asistente de Broxel & Nono. ¿En qué te puedo ayudar hoy?' }
+        ];
+
+        function formatMXN(num) {
+            return '$' + Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function copyText(text, label = 'Copiado al portapapeles') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(label);
+            } catch (e) {
+                showToast('No se pudo copiar');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // --- Icon SVGs for Dashboard Grid ---
+        const icons = {
+            help: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+            chat: `<svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 9H7V9h10v2zm-4 4H7v-2h6v2z"/></svg>`,
+            credit: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+            tap: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="18" x="6" y="3" rx="2"/><path d="M12 18h.01"/></svg>`,
+            paylink: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>`,
+            cobrar: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+            services: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`,
+            usa: `<div class="text-[10px] font-black text-[#007AFF] leading-none flex flex-col items-center"><span>🇺🇸</span><span class="mt-0.5">USA</span></div>`,
+            promo: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
+            sim: `<svg class="w-6 h-6 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="10" width="8" height="8" rx="1"/><path d="M12 10v8M8 14h8"/></svg>`
+        };
+
+        const broxelActions = [
+            { label: 'Ayuda', icon: icons.help, bg: 'bg-white', action: () => openModal('ayuda') },
+            { label: 'Chat', icon: icons.chat, bg: 'bg-[#4ADE80]', action: () => openModal('chat') },
+            { label: 'Solicitar un crédito', icon: icons.credit, bg: 'bg-white', action: () => openModal('credito') },
+            { label: 'Tap to Pay', icon: icons.tap, bg: 'bg-white', action: () => openModal('tapToPay') },
+            { label: 'Pagar con link', icon: icons.paylink, bg: 'bg-white', action: () => openModal('pagarLink') },
+            { label: 'Cobrar con link', icon: icons.cobrar, bg: 'bg-white', action: () => openModal('cobrarLink') },
+            { label: 'Servicios y recargas', icon: icons.services, bg: 'bg-white', action: () => openModal('servicios') },
+            { label: 'Cuenta en USA', icon: icons.usa, bg: 'bg-white', action: () => openModal('usa') },
+            { label: 'Promociones', icon: icons.promo, bg: 'bg-white', action: () => openModal('promos') },
+            { label: 'BROXELMOBILE', icon: icons.sim, bg: 'bg-blue-50 ring-2 ring-[#007AFF]/20', action: () => openMobilePortal('broxel'), highlight: true }
+        ];
+
+        const nonoActions = [
+            { label: 'Ayuda', icon: icons.help, bg: 'bg-white', action: () => openModal('ayuda') },
+            { label: 'Chat', icon: icons.chat, bg: 'bg-[#4ADE80]', action: () => openModal('chat') },
+            { label: 'Tap to Pay', icon: icons.tap, bg: 'bg-white', action: () => openModal('tapToPay') },
+            { label: 'Pagar con link', icon: icons.paylink, bg: 'bg-white', action: () => openModal('pagarLink') },
+            { label: 'Cobrar con link', icon: icons.cobrar, bg: 'bg-white', action: () => openModal('cobrarLink') },
+            { label: 'Servicios y recargas', icon: icons.services, bg: 'bg-white', action: () => openModal('servicios') },
+            { label: 'Cuenta en USA', icon: icons.usa, bg: 'bg-white', action: () => openModal('usa') },
+            { label: 'NonoMobile', icon: icons.sim, bg: 'bg-blue-50 ring-2 ring-[#007AFF]/20', action: () => openMobilePortal('nono'), highlight: true }
+        ];
+
+        // --- Switch Between Broxel Pay & Nono Card ---
+        function syncCardContents() {
+            const b = accountData.broxel;
+            const n = accountData.nono;
+            document.getElementById('broxel-balance').innerHTML = `${formatMXN(b.balance)} <span class="text-sm font-semibold text-slate-500">MXN</span>`;
+            document.getElementById('broxel-subtitle').textContent = b.subtitle + (b.frozen ? ' • Congelada' : '');
+            document.getElementById('broxel-star-btn').className = `p-1 transition-colors tap-active ${b.favorite ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}`;
+
+            document.getElementById('nono-balance').innerHTML = `${formatMXN(n.balance)} <span class="text-sm font-semibold text-slate-500">MXN</span>`;
+            document.getElementById('nono-subtitle').textContent = n.subtitle + (n.frozen ? ' • Congelada' : '');
+            document.getElementById('nono-star-btn').className = `p-1 transition-colors tap-active ${n.favorite ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}`;
+        }
+
+        function switchAccount(account) {
+            activeAccount = account;
+            syncCardContents();
+
+            const track = document.getElementById('account-carousel-track');
+            const dotBroxel = document.getElementById('dot-broxel');
+            const dotNono = document.getElementById('dot-nono');
+            const badge = document.getElementById('active-account-badge');
+            const midLabel = document.getElementById('middle-quick-label');
+            const midIcon = document.getElementById('middle-quick-icon');
+            const promoBanner = document.getElementById('promo-banner');
+            const promoTag = document.getElementById('promo-tag');
+            const promoTitle = document.getElementById('promo-title');
+            const promoCta = document.getElementById('promo-cta');
+
+            if (track) {
+                track.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+                track.style.transform = account === 'broxel' ? 'translateX(0%)' : 'translateX(-100%)';
+            }
+
+            if (account === 'broxel') {
+                dotBroxel.className = 'h-2 rounded-full bg-slate-800 w-5 transition-all duration-300';
+                dotNono.className = 'h-2 rounded-full bg-slate-300 w-2 transition-all duration-300';
+                badge.textContent = 'Broxel Pay';
+                badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-100 text-[#007AFF]';
+                midLabel.textContent = 'Ingresar dinero';
+                midIcon.innerHTML = `<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>`;
+                promoBanner.style.background = 'linear-gradient(135deg, #0A192F 0%, #112240 100%)';
+                promoTag.className = 'text-[10px] font-bold uppercase tracking-wider text-[#00B4D8]';
+                promoTitle.textContent = 'Activa tu línea Broxel Mobile';
+                promoCta.className = 'w-10 h-10 rounded-full bg-[#00B4D8]/20 flex items-center justify-center shrink-0 text-[#00B4D8]';
+                renderActions(broxelActions);
+            } else {
+                dotBroxel.className = 'h-2 rounded-full bg-slate-300 w-2 transition-all duration-300';
+                dotNono.className = 'h-2 rounded-full bg-slate-800 w-5 transition-all duration-300';
+                badge.textContent = 'Nono Card';
+                badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                midLabel.textContent = 'Pagar crédito';
+                midIcon.innerHTML = `<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>`;
+                promoBanner.style.background = 'linear-gradient(135deg, #0B1218 0%, #141E26 100%)';
+                promoTag.className = 'text-[10px] font-bold uppercase tracking-wider text-[#00FF38]';
+                promoTitle.textContent = 'Activa tu línea NonoMobile';
+                promoCta.className = 'w-10 h-10 rounded-full bg-[#00FF38]/15 flex items-center justify-center shrink-0 text-[#00FF38]';
+                renderActions(nonoActions);
+            }
+        }
+
+        function initCardSwipe() {
+            const viewport = document.getElementById('account-carousel-viewport');
+            const track = document.getElementById('account-carousel-track');
+            if (!viewport || !track) return;
+
+            let isDragging = false;
+            let startX = 0;
+            let currentX = 0;
+            let dragDelta = 0;
+
+            const startDrag = (clientX) => {
+                isDragging = true;
+                startX = clientX;
+                currentX = clientX;
+                dragDelta = 0;
+                track.style.transition = 'none';
+            };
+
+            const moveDrag = (clientX) => {
+                if (!isDragging) return;
+                currentX = clientX;
+                dragDelta = currentX - startX;
+                const width = viewport.offsetWidth || 1;
+                const basePercent = activeAccount === 'broxel' ? 0 : -100;
+                let offsetPercent = (dragDelta / width) * 100;
+
+                // Subtle rubber-band resistance at the edges
+                if ((activeAccount === 'broxel' && offsetPercent > 0) || (activeAccount === 'nono' && offsetPercent < 0)) {
+                    offsetPercent *= 0.28;
+                }
+
+                track.style.transform = `translateX(${basePercent + offsetPercent}%)`;
+            };
+
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                const threshold = (viewport.offsetWidth || 300) * 0.22;
+
+                if (dragDelta < -threshold && activeAccount === 'broxel') {
+                    switchAccount('nono');
+                } else if (dragDelta > threshold && activeAccount === 'nono') {
+                    switchAccount('broxel');
+                } else {
+                    switchAccount(activeAccount);
+                }
+            };
+
+            // Touch events (mobile)
+            viewport.addEventListener('touchstart', (e) => startDrag(e.touches[0].clientX), { passive: true });
+            viewport.addEventListener('touchmove', (e) => moveDrag(e.touches[0].clientX), { passive: true });
+            viewport.addEventListener('touchend', endDrag);
+
+            // Mouse events (desktop)
+            viewport.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                startDrag(e.clientX);
+            });
+            window.addEventListener('mousemove', (e) => moveDrag(e.clientX));
+            window.addEventListener('mouseup', endDrag);
+            viewport.addEventListener('mouseleave', () => {
+                if (isDragging) endDrag();
+            });
+        }
+
+        function toggleFavoriteAccount(accKey = activeAccount) {
+            const acc = accountData[accKey];
+            acc.favorite = !acc.favorite;
+            syncCardContents();
+            showToast(acc.favorite ? `${acc.name} marcada como favorita` : `${acc.name} quitada de favoritos`);
+        }
+
+        // --- Bottom Navigation Tabs ---
+        function switchTab(tab) {
+            activeTab = tab;
+            const dash = document.getElementById('dashboard-view');
+            const tabView = document.getElementById('tab-view');
+            const titleEl = document.getElementById('tab-view-title');
+            const contentEl = document.getElementById('tab-view-content');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                btn.className = `nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-full tap-active transition-all ${
+                    isActive ? 'bg-slate-100/90 text-[#007AFF] font-semibold' : 'text-slate-500 hover:text-slate-900 font-medium'
+                }`;
+            });
+
+            if (tab === 'inicio') {
+                dash.classList.remove('hidden');
+                tabView.classList.add('hidden');
+                return;
+            }
+
+            dash.classList.add('hidden');
+            tabView.classList.remove('hidden');
+            tabView.scrollTop = 0;
+
+            if (tab === 'cuentas') {
+                titleEl.textContent = 'Mis Cuentas';
+                contentEl.innerHTML = `
+                    <div onclick="switchAccount('broxel'); switchTab('inicio')" class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 cursor-pointer tap-active">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-[#007AFF] uppercase tracking-wider">Broxel Pay</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#007AFF]">Débito</span>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900">${formatMXN(accountData.broxel.balance)} <span class="text-xs font-semibold text-slate-400">MXN</span></div>
+                        <p class="text-xs text-slate-500 mt-1">${accountData.broxel.subtitle}</p>
+                    </div>
+                    <div onclick="switchAccount('nono'); switchTab('inicio')" class="bg-[#0B1218] text-white rounded-3xl p-4 shadow-soft border border-[#00FF38]/30 cursor-pointer tap-active">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-[#00FF38] uppercase tracking-wider">Nono Card</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#00FF38]/15 text-[#00FF38]">Crédito</span>
+                        </div>
+                        <div class="text-2xl font-extrabold">${formatMXN(accountData.nono.balance)} <span class="text-xs font-semibold text-white/60">MXN</span></div>
+                        <p class="text-xs text-white/60 mt-1">${accountData.nono.subtitle}</p>
+                    </div>
+                    <div onclick="openModal('usa')" class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-3xl p-4 shadow-soft cursor-pointer tap-active">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-white/90">🇺🇸 Cuenta en USA</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/20">USD</span>
+                        </div>
+                        <div class="text-2xl font-extrabold">$0.00 <span class="text-xs font-semibold text-white/70">USD</span></div>
+                        <p class="text-xs text-white/75 mt-1">Toca para ver Routing & Account Number</p>
+                    </div>
+                `;
+            } else if (tab === 'acciones') {
+                titleEl.textContent = 'Centro de Acciones';
+                contentEl.innerHTML = `
+                    <div class="bg-white rounded-3xl p-4 shadow-soft space-y-2">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Movimientos rápidos</p>
+                        <button onclick="openModal('mandarDinero')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 tap-active">
+                            <span class="text-sm font-semibold text-slate-800">💸 Mandar dinero</span><span class="text-slate-400">›</span>
+                        </button>
+                        <button onclick="openModal('ingresarDinero')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 tap-active">
+                            <span class="text-sm font-semibold text-slate-800">⬇️ Ingresar / Pagar crédito</span><span class="text-slate-400">›</span>
+                        </button>
+                        <button onclick="openModal('servicios')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 tap-active">
+                            <span class="text-sm font-semibold text-slate-800">💡 Servicios y recargas</span><span class="text-slate-400">›</span>
+                        </button>
+                        <button onclick="openModal('tapToPay')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 tap-active">
+                            <span class="text-sm font-semibold text-slate-800">📲 Tap to Pay (NFC)</span><span class="text-slate-400">›</span>
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-3xl p-4 shadow-soft space-y-2">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Telefonía Mobile</p>
+                        <button onclick="openMobilePortal('broxel')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-[#0A192F] text-white tap-active">
+                            <span class="text-sm font-bold">📶 Portal BROXEL MOBILE</span><span class="text-[#00B4D8]">›</span>
+                        </button>
+                        <button onclick="openMobilePortal('nono')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-[#0B1218] text-white tap-active">
+                            <span class="text-sm font-bold">⚡ Portal NONO MOBILE</span><span class="text-[#00FF38]">›</span>
+                        </button>
+                    </div>
+                `;
+            } else if (tab === 'favoritos') {
+                titleEl.textContent = 'Favoritos';
+                contentEl.innerHTML = `
+                    <div class="bg-white rounded-3xl p-4 shadow-soft space-y-3">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Contactos frecuentes</p>
+                        ${['Mamá • ****4412', 'Carlos Gómez • ****8901', 'Renta Depto • CLABE 012...'].map(c => `
+                            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">${c.split('•')[0]}</p>
+                                    <p class="text-xs text-slate-500">${c.split('•')[1]}</p>
+                                </div>
+                                <button onclick="openModal('mandarDinero')" class="text-xs font-bold text-[#007AFF] bg-blue-50 px-3 py-1.5 rounded-full tap-active">Enviar</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bg-white rounded-3xl p-4 shadow-soft space-y-2">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Servicios guardados</p>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-sm font-semibold text-slate-800">⚡ CFE Luz (Recibo)</span>
+                            <button onclick="openModal('servicios')" class="text-xs font-bold text-[#007AFF] bg-blue-50 px-3 py-1.5 rounded-full tap-active">Pagar</button>
+                        </div>
+                        <div class="flex items-center justify-between py-2 border-t border-slate-100">
+                            <span class="text-sm font-semibold text-slate-800">📱 Línea Broxel Mobile</span>
+                            <button onclick="openMobilePortal('broxel')" class="text-xs font-bold text-[#00B4D8] bg-cyan-50 px-3 py-1.5 rounded-full tap-active">Recargar</button>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'perfil') {
+                titleEl.textContent = 'Mi Perfil';
+                contentEl.innerHTML = `
+                    <div class="bg-white rounded-3xl p-5 shadow-soft flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#007AFF] to-[#00B4D8] text-white font-extrabold text-xl flex items-center justify-center">DA</div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Diego Autrey</h3>
+                            <p class="text-xs text-slate-500">diego.autrey@broxel.demo</p>
+                            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Identidad verificada</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl p-4 shadow-soft space-y-3">
+                        <div class="flex items-center justify-between py-1">
+                            <span class="text-sm font-medium text-slate-800">Face ID / Biometría</span>
+                            <input type="checkbox" checked onchange="showToast('Biometría actualizada')" class="w-5 h-5 accent-[#007AFF]">
+                        </div>
+                        <div class="flex items-center justify-between py-1 border-t border-slate-100">
+                            <span class="text-sm font-medium text-slate-800">Notificaciones push</span>
+                            <input type="checkbox" checked onchange="showToast('Notificaciones actualizadas')" class="w-5 h-5 accent-[#007AFF]">
+                        </div>
+                        <button onclick="openModal('ayuda')" class="w-full text-left text-sm font-medium text-slate-800 pt-2 border-t border-slate-100 flex justify-between">
+                            <span>Centro de ayuda</span><span class="text-slate-400">›</span>
+                        </button>
+                    </div>
+                    <p class="text-center text-xs text-slate-400 pt-2">Versión demo 6.1.056 • Broxel & Nono</p>
+                `;
+            }
+        }
+
+        // --- Reusable Slide-Up Modal System ---
+        function openModal(type) {
+            const titleEl = document.getElementById('modal-title');
+            const bodyEl = document.getElementById('modal-body');
+            const acc = accountData[activeAccount];
+
+            let title = '';
+            let html = '';
+
+            if (type === 'verDatos') {
+                title = `Datos de ${acc.name}`;
+                html = `
+                    <div class="rounded-2xl p-4 ${activeAccount === 'nono' ? 'bg-[#0B1218] text-white border border-[#00FF38]/30' : 'bg-slate-900 text-white'} space-y-3">
+                        <div class="flex justify-between items-center text-xs text-white/60">
+                            <span>Número de tarjeta</span>
+                            <button onclick="copyText('${acc.cardNumber}', 'Número copiado')" class="text-[#00B4D8] font-bold">Copiar</button>
+                        </div>
+                        <div id="card-num-display" class="text-lg font-mono font-bold tracking-widest">•••• •••• •••• ${acc.cardNumber.slice(-4)}</div>
+                        <button onclick="const el=document.getElementById('card-num-display'); el.textContent = el.textContent.includes('•') ? '${acc.cardNumber}' : '•••• •••• •••• ${acc.cardNumber.slice(-4)}';" class="text-xs font-semibold underline text-white/80">Mostrar / Ocultar dígitos</button>
+                        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                            <div>
+                                <span class="text-[10px] text-white/60 block">Vence</span>
+                                <span class="font-mono font-bold">${acc.exp}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-white/60 block">CVV Dinámico</span>
+                                <span class="font-mono font-bold">${acc.cvv}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="copyText('${acc.clabe}', 'CLABE copiada')" class="w-full py-3 rounded-2xl bg-blue-50 text-[#007AFF] font-bold text-sm tap-active">Copiar CLABE interbancaria</button>
+                `;
+            } else if (type === 'administrar') {
+                title = 'Administrar tarjeta';
+                html = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">Congelar tarjeta</p>
+                                <p class="text-xs text-slate-500">Bloquea temporalmente tus compras</p>
+                            </div>
+                            <input type="checkbox" ${acc.frozen ? 'checked' : ''} onchange="accountData[activeAccount].frozen=this.checked; switchAccount(activeAccount); showToast(this.checked?'Tarjeta congelada':'Tarjeta activa');" class="w-5 h-5 accent-[#007AFF]">
+                        </div>
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">Compras en línea</p>
+                                <p class="text-xs text-slate-500">Permite pagos digitales</p>
+                            </div>
+                            <input type="checkbox" ${acc.onlineEnabled ? 'checked' : ''} onchange="accountData[activeAccount].onlineEnabled=this.checked; showToast('Preferencia guardada');" class="w-5 h-5 accent-[#007AFF]">
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50">
+                            <div class="flex justify-between text-sm font-bold text-slate-900 mb-2">
+                                <span>Límite diario</span>
+                                <span id="limit-val" class="text-[#007AFF]">${formatMXN(acc.limit)}</span>
+                            </div>
+                            <input type="range" min="1000" max="30000" step="500" value="${acc.limit}" oninput="document.getElementById('limit-val').textContent=formatMXN(this.value); accountData[activeAccount].limit=Number(this.value);" class="w-full accent-[#007AFF]">
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'mandarDinero') {
+                title = 'Mandar dinero';
+                html = `
+                    <div class="space-y-3">
+                        <input id="tx-dest" type="text" placeholder="CLABE, tarjeta o contacto" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-[#007AFF]">
+                        <input id="tx-amount" type="number" placeholder="Monto en MXN (ej. 250)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-[#007AFF]">
+                        <button onclick="executeTransfer()" class="w-full py-3.5 rounded-2xl bg-[#007AFF] text-white font-bold text-sm tap-active shadow-md">Confirmar transferencia</button>
+                    </div>
+                `;
+            } else if (type === 'ingresarDinero') {
+                title = activeAccount === 'broxel' ? 'Ingresar dinero' : 'Pagar crédito Nono';
+                html = `
+                    <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100">
+                        <p class="text-[11px] font-bold text-[#007AFF] uppercase tracking-wider">Tu CLABE interbancaria</p>
+                        <p class="text-base font-mono font-bold text-slate-900 mt-1">${acc.clabe}</p>
+                        <button onclick="copyText('${acc.clabe}', 'CLABE copiada')" class="mt-2 text-xs font-bold text-[#007AFF] underline">Copiar CLABE</button>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Simular abono rápido</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="simulateDeposit(500)" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm tap-active">+$500</button>
+                            <button onclick="simulateDeposit(1000)" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm tap-active">+$1,000</button>
+                            <button onclick="simulateDeposit(2500)" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm tap-active">+$2,500</button>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'movimientos') {
+                title = `Movimientos (${acc.name})`;
+                html = `<div class="divide-y divide-slate-100">` + acc.transactions.map(t => `
+                    <div class="py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-lg">${t.icon}</div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">${t.title}</p>
+                                <p class="text-xs text-slate-500">${t.date}</p>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold ${t.amount >= 0 ? 'text-emerald-600' : 'text-slate-900'}">${t.amount >= 0 ? '+' : ''}${formatMXN(t.amount)}</span>
+                    </div>
+                `).join('') + `</div>`;
+            } else if (type === 'ayuda') {
+                title = 'Centro de ayuda';
+                html = `
+                    <div class="space-y-2.5">
+                        <details class="p-3.5 rounded-2xl bg-slate-50" open>
+                            <summary class="text-sm font-bold text-slate-900 cursor-pointer">¿Cómo activo mi eSIM Broxel o Nono?</summary>
+                            <p class="text-xs text-slate-600 mt-2">Entra al ícono BROXELMOBILE o NonoMobile, elige tu plan, selecciona eSIM y confirma. Recibirás tu código al instante.</p>
+                        </details>
+                        <details class="p-3.5 rounded-2xl bg-slate-50">
+                            <summary class="text-sm font-bold text-slate-900 cursor-pointer">¿Cómo fondeo mi cuenta?</summary>
+                            <p class="text-xs text-slate-600 mt-2">Usa tu CLABE interbancaria desde cualquier app bancaria (SPEI 24/7 sin comisión).</p>
+                        </details>
+                        <button onclick="showToast('Abriendo WhatsApp de soporte...')" class="w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm tap-active">Contactar por WhatsApp</button>
+                    </div>
+                `;
+            } else if (type === 'chat') {
+                title = 'Chat de soporte';
+                html = `
+                    <div id="chat-log" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar pb-2">
+                        ${chatMessages.map(m => `<div class="p-3 rounded-2xl text-xs max-w-[85%] ${m.from === 'bot' ? 'bg-slate-100 text-slate-800' : 'bg-[#007AFF] text-white ml-auto'}">${m.text}</div>`).join('')}
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-100">
+                        <input id="chat-input" type="text" placeholder="Escribe tu mensaje..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-[#007AFF]">
+                        <button onclick="sendChat()" class="px-4 py-2.5 rounded-xl bg-[#007AFF] text-white text-xs font-bold tap-active">Enviar</button>
+                    </div>
+                `;
+            } else if (type === 'credito') {
+                title = 'Simulador de crédito';
+                html = `
+                    <div class="p-4 rounded-2xl bg-slate-50 space-y-3">
+                        <div class="flex justify-between text-sm font-bold text-slate-900">
+                            <span>Monto deseado</span>
+                            <span id="cred-amt" class="text-[#007AFF]">$10,000 MXN</span>
+                        </div>
+                        <input id="cred-slider" type="range" min="2000" max="50000" step="1000" value="10000" oninput="updateCreditSim()" class="w-full accent-[#007AFF]">
+                        <select id="cred-term" onchange="updateCreditSim()" class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+                            <option value="6">6 meses</option>
+                            <option value="12" selected>12 meses</option>
+                            <option value="18">18 meses</option>
+                        </select>
+                        <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+                            <span class="text-xs text-slate-500">Pago mensual estimado</span>
+                            <span id="cred-monthly" class="text-lg font-extrabold text-emerald-600">$958 MXN</span>
+                        </div>
+                    </div>
+                    <button onclick="closeModal(); showToast('Solicitud de crédito enviada')" class="w-full py-3.5 rounded-2xl bg-[#007AFF] text-white font-bold text-sm tap-active">Solicitar ahora</button>
+                `;
+            } else if (type === 'tapToPay') {
+                title = 'Tap to Pay (NFC)';
+                html = `
+                    <div class="py-8 flex flex-col items-center text-center">
+                        <div class="w-24 h-24 rounded-full bg-blue-50 flex items-center justify-center animate-soft-pulse mb-4 border-4 border-[#007AFF]/30">
+                            <svg class="w-12 h-12 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19" r="1"/></svg>
+                        </div>
+                        <p class="text-base font-extrabold text-slate-900">Listo para pagar</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-[220px]">Acerca tu teléfono a la terminal contactless para pagar con ${acc.name}.</p>
+                    </div>
+                `;
+            } else if (type === 'pagarLink') {
+                title = 'Pagar con link';
+                html = `
+                    <input id="paylink-in" type="text" placeholder="Pega el enlace (ej. broxel.pay/xyz)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-[#007AFF]">
+                    <button onclick="closeModal(); showToast('Enlace validado y pago procesado')" class="w-full py-3.5 rounded-2xl bg-[#007AFF] text-white font-bold text-sm tap-active">Validar y pagar</button>
+                `;
+            } else if (type === 'cobrarLink') {
+                title = 'Cobrar con link';
+                html = `
+                    <input id="cobro-amt" type="number" placeholder="Monto a cobrar en MXN" value="350" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-[#007AFF]">
+                    <div class="p-3 rounded-2xl bg-blue-50 flex items-center justify-between">
+                        <span class="text-xs font-mono text-[#007AFF] truncate mr-2">broxel.me/diego/pay</span>
+                        <button onclick="copyText('https://broxel.me/diego/pay', 'Link de cobro copiado')" class="text-xs font-bold bg-[#007AFF] text-white px-3 py-1.5 rounded-xl tap-active">Copiar</button>
+                    </div>
+                `;
+            } else if (type === 'servicios') {
+                title = 'Servicios y recargas';
+                html = `
+                    <div class="grid grid-cols-2 gap-2.5">
+                        ${['⚡ CFE Luz', '📞 Telmex', '💧 Agua CDMX', '🔥 Gas Natural', '📱 Recarga Broxel', '⚡ Recarga Nono'].map(s => `
+                            <button onclick="closeModal(); showToast('Pago de ${s} iniciado')" class="p-4 rounded-2xl bg-slate-50 hover:bg-blue-50 text-sm font-bold text-slate-800 text-left tap-active">${s}</button>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (type === 'usa') {
+                title = 'Cuenta en USA (USD)';
+                html = `
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white space-y-2">
+                        <p class="text-xs text-white/80">Saldo disponible</p>
+                        <p class="text-2xl font-extrabold">$0.00 USD</p>
+                        <div class="pt-2 border-t border-white/20 text-xs space-y-1">
+                            <p>Routing Number: <span class="font-mono font-bold">021000021</span></p>
+                            <p>Account Number: <span class="font-mono font-bold">8849201143</span></p>
+                        </div>
+                    </div>
+                    <button onclick="copyText('021000021 / 8849201143', 'Datos USA copiados')" class="w-full py-3 rounded-2xl bg-blue-50 text-[#007AFF] font-bold text-sm tap-active">Copiar datos bancarios USA</button>
+                `;
+            } else if (type === 'promos') {
+                title = 'Promociones exclusivas';
+                html = `
+                    <div class="space-y-2.5">
+                        <div class="p-4 rounded-2xl bg-[#0A192F] text-white">
+                            <span class="text-[10px] font-bold text-[#00B4D8] uppercase">Broxel Mobile</span>
+                            <p class="text-sm font-bold mt-0.5">10% de cashback en tu primer mes</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#0B1218] text-white border border-[#00FF38]/30">
+                            <span class="text-[10px] font-bold text-[#00FF38] uppercase">Nono Card</span>
+                            <p class="text-sm font-bold mt-0.5">2x1 en boletos de cine fines de semana</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            titleEl.textContent = title;
+            bodyEl.innerHTML = html;
+
+            document.getElementById('generic-modal-backdrop').classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('generic-modal-sheet').classList.remove('translate-y-full');
+        }
+
+        function closeModal() {
+            document.getElementById('generic-modal-backdrop').classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('generic-modal-sheet').classList.add('translate-y-full');
+        }
+
+        function executeTransfer() {
+            const amt = parseFloat(document.getElementById('tx-amount').value);
+            const dest = document.getElementById('tx-dest').value || 'Contacto';
+            if (!amt || amt <= 0) { showToast('Ingresa un monto válido'); return; }
+            const acc = accountData[activeAccount];
+            if (amt > acc.balance) { showToast('Saldo insuficiente'); return; }
+            acc.balance -= amt;
+            acc.transactions.unshift({ title: `Envío a ${dest}`, date: 'Ahora mismo', amount: -amt, icon: '💸' });
+            switchAccount(activeAccount);
+            closeModal();
+            showToast(`Transferencia de ${formatMXN(amt)} enviada`);
+        }
+
+        function simulateDeposit(amt) {
+            const acc = accountData[activeAccount];
+            acc.balance += amt;
+            acc.transactions.unshift({
+                title: activeAccount === 'broxel' ? 'Depósito SPEI recibido' : 'Abono a línea Nono',
+                date: 'Ahora mismo',
+                amount: amt,
+                icon: '💰'
+            });
+            switchAccount(activeAccount);
+            closeModal();
+            showToast(`Se acreditaron ${formatMXN(amt)}`);
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            chatMessages.push({ from: 'user', text });
+            chatMessages.push({ from: 'bot', text: '¡Entendido! Un asesor revisará tu solicitud sobre "' + text + '" en unos momentos.' });
+            input.value = '';
+            openModal('chat');
+            const log = document.getElementById('chat-log');
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function updateCreditSim() {
+            const amt = Number(document.getElementById('cred-slider').value);
+            const term = Number(document.getElementById('cred-term').value);
+            document.getElementById('cred-amt').textContent = formatMXN(amt).replace('.00', '') + ' MXN';
+            const monthly = Math.round((amt * 1.15) / term);
+            document.getElementById('cred-monthly').textContent = `$${monthly.toLocaleString('en-US')} MXN`;
+        }
+
+        function renderActions(list) {
+            const grid = document.getElementById('actions-grid');
+            grid.innerHTML = '';
+            list.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'flex flex-col items-center gap-1.5 tap-active group';
+                btn.onclick = item.action ? item.action : () => showToast(`Abriendo ${item.label}`);
+                btn.innerHTML = `
+                    <div class="w-14 h-14 rounded-full ${item.bg} shadow-soft flex items-center justify-center transition-transform group-hover:scale-105 relative">
+                        ${item.icon}
+                        ${item.highlight ? `<span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#00B4D8] border-2 border-white animate-soft-pulse"></span>` : ''}
+                    </div>
+                    <span class="text-[10.5px] leading-tight text-center ${item.highlight ? 'font-bold text-slate-900' : 'font-medium text-slate-600'} px-0.5">${item.label}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        // --- Open Mobile Portal (Broxel Mobile or Nono Mobile) ---
+        function openMobilePortal(brand) {
+            currentPortalBrand = brand;
+            const portal = document.getElementById('portal-view');
+            const statusBar = document.getElementById('status-bar');
+            const badge = document.getElementById('portal-badge');
+            const logoContainer = document.getElementById('portal-logo-container');
+            const confirmBtn = document.getElementById('btn-confirm-plan');
+            const doneBtn = document.getElementById('btn-done');
+            const successRing = document.getElementById('success-icon-ring');
+            const summaryTotal = document.getElementById('summary-total');
+            const successPrice = document.getElementById('success-price');
+
+            // Reset to Step 1
+            document.getElementById('portal-step-select').classList.remove('hidden');
+            document.getElementById('portal-step-success').classList.add('hidden');
+            document.getElementById('portal-step-success').classList.remove('flex');
+            document.getElementById('portal-content').scrollTop = 0;
+
+            if (brand === 'broxel') {
+                portal.style.background = 'linear-gradient(180deg, #0A192F 0%, #06101F 100%)';
+                badge.className = 'text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#00B4D8]/20 text-[#00B4D8]';
+                logoContainer.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-10 h-6 text-[#00B4D8]" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                            <path d="M12 19C7.58172 19 4 15.866 4 12C4 8.13401 7.58172 5 12 5C18.5 5 29.5 19 36 19C40.4183 19 44 15.866 44 12C44 8.13401 40.4183 5 36 5C29.5 5 18.5 19 12 19Z"/>
+                        </svg>
+                        <div class="text-left leading-none">
+                            <div class="text-lg font-extrabold tracking-wide text-white">BROXEL</div>
+                            <div class="text-sm font-semibold tracking-[0.2em] text-[#00B4D8]">MOBILE</div>
+                        </div>
+                    </div>
+                `;
+                confirmBtn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm tracking-wide transition-all duration-200 tap-active bg-[#00B4D8] text-[#0A192F] cyan-glow mb-6';
+                doneBtn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm tracking-wide tap-active bg-[#00B4D8] text-[#0A192F] cyan-glow';
+                successRing.className = 'w-20 h-20 rounded-full flex items-center justify-center mb-5 bg-[#00B4D8]/20 text-[#00B4D8] border-2 border-[#00B4D8]';
+                summaryTotal.className = 'text-lg font-extrabold text-[#00B4D8]';
+                successPrice.className = 'font-extrabold text-base text-[#00B4D8]';
+            } else {
+                portal.style.background = 'linear-gradient(180deg, #0B1218 0%, #05080B 100%)';
+                badge.className = 'text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#00FF38]/15 text-[#00FF38]';
+                logoContainer.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="px-2.5 py-1 rounded-lg border-2 border-[#00FF38] text-white font-extrabold text-sm leading-none shadow-[0_0_12px_rgba(0,255,56,0.3)]">
+                            nono
+                        </div>
+                        <div class="text-left leading-none">
+                            <div class="text-lg font-extrabold tracking-wide text-white">NONO</div>
+                            <div class="text-sm font-semibold tracking-[0.2em] text-[#00FF38]">MOBILE</div>
+                        </div>
+                    </div>
+                `;
+                confirmBtn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm tracking-wide transition-all duration-200 tap-active bg-[#00FF38] text-[#0B1218] neon-glow mb-6';
+                doneBtn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm tracking-wide tap-active bg-[#00FF38] text-[#0B1218] neon-glow';
+                successRing.className = 'w-20 h-20 rounded-full flex items-center justify-center mb-5 bg-[#00FF38]/15 text-[#00FF38] border-2 border-[#00FF38]';
+                summaryTotal.className = 'text-lg font-extrabold text-[#00FF38]';
+                successPrice.className = 'font-extrabold text-base text-[#00FF38]';
+            }
+
+            // Switch status bar to light text
+            statusBar.classList.remove('text-slate-900');
+            statusBar.classList.add('text-white');
+
+            // Render SIM toggle & Plans
+            selectSimType(selectedSimType);
+            renderPlans();
+
+            // Animate portal in
+            portal.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
+            portal.classList.add('translate-x-0', 'opacity-100');
+        }
+
+        function closeMobilePortal() {
+            const portal = document.getElementById('portal-view');
+            const statusBar = document.getElementById('status-bar');
+            portal.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
+            portal.classList.remove('translate-x-0', 'opacity-100');
+            statusBar.classList.add('text-slate-900');
+            statusBar.classList.remove('text-white');
+        }
+
+        function selectSimType(type) {
+            selectedSimType = type;
+            const esimBtn = document.getElementById('btn-sim-esim');
+            const fisicaBtn = document.getElementById('btn-sim-fisica');
+            const accentBg = currentPortalBrand === 'broxel' ? 'bg-[#00B4D8] text-[#0A192F]' : 'bg-[#00FF38] text-[#0B1218]';
+
+            if (type === 'esim') {
+                esimBtn.className = `py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex flex-col items-center gap-0.5 tap-active ${accentBg}`;
+                fisicaBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex flex-col items-center gap-0.5 tap-active text-white/70 hover:text-white';
+                document.getElementById('summary-sim-type').textContent = 'eSIM Digital (Instantánea)';
+            } else {
+                fisicaBtn.className = `py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex flex-col items-center gap-0.5 tap-active ${accentBg}`;
+                esimBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex flex-col items-center gap-0.5 tap-active text-white/70 hover:text-white';
+                document.getElementById('summary-sim-type').textContent = 'SIM Física (Envío gratis)';
+            }
+        }
+
+        function selectPlan(planId) {
+            selectedPlanId = planId;
+            renderPlans();
+            updateSummary();
+        }
+
+        function renderPlans() {
+            const container = document.getElementById('plans-list');
+            container.innerHTML = '';
+            const accentHex = currentPortalBrand === 'broxel' ? '#00B4D8' : '#00FF38';
+            const badgeText = currentPortalBrand === 'broxel' ? 'text-[#0A192F]' : 'text-[#0B1218]';
+
+            plans.forEach(plan => {
+                const isSelected = plan.id === selectedPlanId;
+                const card = document.createElement('button');
+                card.onclick = () => selectPlan(plan.id);
+                card.className = `w-full text-left rounded-2xl p-4 transition-all duration-200 tap-active border relative overflow-hidden ${
+                    isSelected
+                        ? 'bg-white/10 border-2'
+                        : 'bg-white/5 border-white/10 hover:bg-white/[0.07]'
+                }`;
+                if (isSelected) {
+                    card.style.borderColor = accentHex;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-white">${plan.name}</span>
+                                ${plan.badge ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeText}" style="background-color:${accentHex}">${plan.badge}</span>` : ''}
+                            </div>
+                            <div class="text-xl font-extrabold mt-0.5" style="color:${accentHex}">${plan.data}</div>
+                            <p class="text-[11px] text-white/65 mt-1 leading-snug">${plan.desc}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-lg font-extrabold text-white">$${plan.price}</div>
+                            <div class="text-[10px] text-white/50 font-medium">/ mes</div>
+                            <div class="mt-2 w-5 h-5 rounded-full border-2 ml-auto flex items-center justify-center" style="border-color:${isSelected ? accentHex : 'rgba(255,255,255,0.25)'}">
+                                ${isSelected ? `<div class="w-2.5 h-2.5 rounded-full" style="background-color:${accentHex}"></div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const plan = plans.find(p => p.id === selectedPlanId);
+            document.getElementById('summary-plan-name').textContent = `${plan.name} (${plan.data})`;
+            document.getElementById('summary-total').textContent = `$${plan.price} MXN`;
+        }
+
+        function confirmActivation() {
+            const plan = plans.find(p => p.id === selectedPlanId);
+            const prefix = currentPortalBrand === 'broxel' ? 'BX' : 'NN';
+            const simCode = selectedSimType === 'esim' ? 'ESIM' : 'SIM';
+            const rand = Math.floor(1000 + Math.random() * 9000);
+
+            document.getElementById('success-code').textContent = `${prefix}-${rand}-${simCode}`;
+            document.getElementById('success-plan').textContent = `${plan.name} (${plan.data})`;
+            document.getElementById('success-sim').textContent = selectedSimType === 'esim' ? 'eSIM Digital' : 'SIM Física (Envío en camino)';
+            document.getElementById('success-price').textContent = `$${plan.price} MXN/mes`;
+            document.getElementById('success-subtitle').textContent = selectedSimType === 'esim'
+                ? 'Tu código eSIM ya está disponible para instalar al instante en tu equipo.'
+                : 'Tu paquete con SIM física está en preparación y se enviará a tu domicilio.';
+
+            document.getElementById('portal-step-select').classList.add('hidden');
+            const successEl = document.getElementById('portal-step-success');
+            successEl.classList.remove('hidden');
+            successEl.classList.add('flex');
+            document.getElementById('portal-content').scrollTop = 0;
+        }
+
+        function refreshBalance() {
+            document.querySelectorAll('.refresh-icon').forEach(icon => {
+                icon.style.transform = 'rotate(360deg)';
+                setTimeout(() => { icon.style.transform = 'rotate(0deg)'; }, 500);
+            });
+            showToast('Saldo actualizado');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        // --- Init ---
+        window.onload = function() {
+            switchAccount('broxel');
+            initCardSwipe();
+        };
+    </script>
+</body>
+</html>
